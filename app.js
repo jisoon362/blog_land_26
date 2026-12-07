@@ -250,7 +250,15 @@
 
   function pull() {
     return api('GET').then(function (r) {
-      if (r.status === 404) return { data: { entries: [], deleted: {} }, sha: null };
+      if (r.status === 404) {
+        /* data.json 이 없는 건지, 저장소 이름/토큰 권한이 틀린 건지 구분 */
+        return fetch('https://api.github.com/repos/' + cfg.repo, {
+          headers: { Authorization: 'Bearer ' + cfg.token, Accept: 'application/vnd.github+json' }, cache: 'no-store'
+        }).then(function (rr) {
+          if (!rr.ok) throw new Error('저장소를 찾을 수 없음 — 저장소 이름·토큰 권한 확인 (' + rr.status + ')');
+          return { data: { entries: [], deleted: {} }, sha: null };
+        });
+      }
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json().then(function (j) { return { data: JSON.parse(b64dec(j.content)), sha: j.sha }; });
     });
