@@ -87,18 +87,35 @@
   }
 
   function renderChart() {
-    var months = [], max = 1;
-    for (var m = 1; m <= 12; m++) { var s = sum(inMonth(sel.year, m)); months.push({ m: m, s: s }); max = Math.max(max, Math.abs(s.ben)); }
-    var c = $('#chart'); c.textContent = '';
-    months.forEach(function (x) {
-      var b = el('div', { 'class': 'bar' + (x.m === sel.month ? ' sel' : '') });
-      b.appendChild(el('b', null, x.s.n ? man(x.s.ben) : ''));
-      var i = el('i'); i.style.height = (x.s.n ? Math.max(3, Math.abs(x.s.ben) / max * 70) : 2) + 'px';
-      if (x.s.ben < 0) i.style.background = '#b4432f';
-      b.appendChild(i); b.appendChild(el('span', null, x.m));
-      b.onclick = function () { sel.month = x.m; render(); };
+    var c = $('#months'); c.textContent = '';
+    var any = false;
+    for (var m = 1; m <= 12; m++) {
+      var t = sum(inMonth(sel.year, m));
+      if (!t.n && m !== sel.month) continue;
+      any = true;
+      var b = el('button', { type: 'button', 'class': 'mc' + (m === sel.month ? ' on' : '') + (t.ben < 0 ? ' neg' : '') }, m + '월 ' + (t.n ? sign(t.ben).replace('만', '') : '-'));
+      (function (mm) { b.onclick = function () { sel.month = mm; render(); }; })(m);
       c.appendChild(b);
-    });
+    }
+  }
+
+  /* 방문일자 -> "8/1" (요일이 적혀 있으면 요일로 월을 확인) */
+  var WD = '일월화수목금토';
+  function dateLabel(e) {
+    var v = (e.visit || '').toString(), m, d, k;
+    var r = /(\d{1,2})\s*[./]\s*(\d{1,2})/.exec(v);
+    if (r) { m = +r[1]; d = +r[2]; if (m >= 1 && m <= 12 && d >= 1 && d <= 31) return m + '/' + d; }
+    r = /^\s*(\d{1,2})\s*(일|[월화수목금토])/.exec(v);
+    if (r) {
+      d = +r[1]; k = WD.indexOf(r[2]);
+      var cands = [e.month, e.month - 1 < 1 ? 12 : e.month - 1];
+      if (k >= 0) for (var i = 0; i < cands.length; i++) {
+        var y = (cands[i] === 12 && e.month === 1) ? e.year - 1 : e.year;
+        if (new Date(y, cands[i] - 1, d).getDay() === k) return cands[i] + '/' + d;
+      }
+      return e.month + '/' + d;
+    }
+    return '';
   }
 
   function renderList() {
@@ -106,11 +123,12 @@
     if (!list.length) box.appendChild(el('div', { 'class': 'empty' }, '이 달 기록이 없어요. 오른쪽 아래 ＋ 로 추가하세요.'));
     list.forEach(function (e) {
       var b = benefit(e), it = el('button', { 'class': 'item', type: 'button' });
+      var dt = el('div', { 'class': 'dt' }, dateLabel(e) || '-');
       var n = el('div', { 'class': 'n' }, e.name || '(이름 없음)');
       if (e.region) n.appendChild(el('small', null, e.region));
       var r = el('div', { 'class': 'b' + (b < 0 ? ' neg' : '') }, sign(b));
       r.appendChild(el('small', null, '(제공 ' + man(num(e.give)) + ' / 지출 ' + man(num(e.spend)) + ')'));
-      it.appendChild(n); it.appendChild(r);
+      it.appendChild(dt); it.appendChild(n); it.appendChild(r);
       it.onclick = function () { openEdit(e); };
       box.appendChild(it);
     });

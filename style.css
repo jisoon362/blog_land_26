@@ -71,3 +71,16 @@ h2.menu{margin:4px 2px 6px;font-size:16px}
 .item .n small{font-weight:400;font-size:11px;color:var(--mute);margin-left:5px}
 .item .b{font-weight:800;font-size:14px;flex:0 0 auto}
 .item .b small{display:inline;margin-left:5px;font-size:11px;font-weight:400;color:var(--mute)}
+
+.months{display:flex;align-items:flex-start;gap:8px;padding:10px 12px}
+.months .mt{font-size:12px;color:var(--mute);white-space:nowrap;padding-top:6px}
+.mchips{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.mc{padding:4px 9px;border-radius:20px;font-size:12px;font-variant-numeric:tabular-nums;background:var(--bg);border:1px solid var(--line)}
+.mc.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.mc.neg:not(.on){color:var(--neg)}
+.item{gap:8px}
+.item .dt{flex:0 0 36px;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.months{flex-direction:column;align-items:stretch;gap:6px}
+.months .mt{padding-top:0}
+.mchips{flex-wrap:nowrap;overflow-x:auto}
+.mc{white-space:nowrap;flex:0 0 auto}
