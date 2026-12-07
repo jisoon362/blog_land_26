@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>블로그랜드 · 체험단 혜택 장부</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>블로그랜드</h1>
+  <div class="tools">
+    <span id="syncStatus"></span>
+    <button id="btnSync">동기화 설정</button>
+    <button id="btnCsv">CSV 내보내기</button>
+    <button id="btnJson">백업(JSON)</button>
+    <label class="btn">복원<input type="file" id="fileJson" accept=".json" hidden></label>
+  </div>
+</header>
+
+<main>
+  <section class="cards" id="cards"></section>
+
+  <section class="panel">
+    <h2>월별 혜택 <small>(제공액 − 지출액, 만원)</small></h2>
+    <div id="chart" class="chart"></div>
+  </section>
+
+  <nav id="tabs" class="tabs"></nav>
+
+  <section class="panel">
+    <div class="rowhead">
+      <h2 id="monthTitle"></h2>
+      <button id="btnAdd" class="primary">+ 체험 추가</button>
+    </div>
+    <div class="scroll">
+      <table id="tbl">
+        <thead><tr>
+          <th>지역</th><th>업체명</th><th>방문일자</th><th>플랫폼</th><th>정가<br><small>(선택)</small></th>
+          <th>제공액</th><th>지출액</th><th>혜택</th><th>조건</th><th>마감</th><th>블로그</th><th></th>
+        </tr></thead>
+        <tbody></tbody>
+        <tfoot></tfoot>
+      </table>
+    </div>
+    <p class="hint">금액 단위는 만원(3.5 = 35,000원). 플랫폼을 <b>슈멤70</b>처럼 쓰고 정가를 넣으면 제공액=정가×70%, 지출액=정가−제공액이 자동 입력됩니다(직접 수정 가능). 혜택 = 제공액 − 지출액.</p>
+  </section>
+</main>
+
+<datalist id="platforms">
+  <option value="리뷰노트"><option value="강남맛집">
+  <option value="슈멤10"><option value="슈멤20"><option value="슈멤30"><option value="슈멤40"><option value="슈멤50">
+  <option value="슈멤60"><option value="슈멤70"><option value="슈멤80"><option value="슈멤90"><option value="슈멤100">
+</datalist>
+
+<dialog id="syncDlg">
+  <form method="dialog">
+    <h2>기기 간 동기화</h2>
+    <p class="hint">데이터를 <b>비공개(Private)</b> 저장소의 data.json 에 저장해 PC·폰이 같은 내용을 봅니다.
+    토큰은 이 기기 브라우저에만 저장됩니다.</p>
+    <label>데이터 저장소 (예: jisoon362/blog_land_data)<input id="cfgRepo" autocomplete="off" placeholder="아이디/저장소이름"></label>
+    <label>토큰 (Fine-grained, Contents 읽기/쓰기)<input id="cfgToken" type="password" autocomplete="off" placeholder="github_pat_..."></label>
+    <div class="dlgbtns"><button id="cfgOff" type="button">끄기</button><button id="cfgCancel" type="button">취소</button><button id="cfgSave" class="primary">저장</button></div>
+  </form>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>
