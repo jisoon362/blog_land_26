@@ -69,14 +69,21 @@
 
   function renderTop() {
     $('#monthTitle').textContent = sel.year + '년 ' + sel.month + '월';
-    var list = inMonth(sel.year, sel.month), cur = sum(list);
+    var py = sel.month === 1 ? sel.year - 1 : sel.year, pm = sel.month === 1 ? 12 : sel.month - 1;
+    var prev = sum(inMonth(py, pm)), cur = sum(inMonth(sel.year, sel.month));
     var yr = sum(state.entries.filter(function (e) { return e.year === sel.year; }));
-    box('#hero', [['', sel.month + '월 받은 혜택', won(cur.ben), '제공 ' + man(cur.give) + '만 − 지출 ' + man(cur.spend) + '만']]);
-    box('#stats', [
-      ['stat', '체험', cur.n + '건'],
-      ['stat', '건당 평균', cur.n ? won(cur.ben / cur.n) : '-'],
-      ['stat', sel.year + '년 누적', won(yr.ben)]
-    ]);
+    var t = $('#trio'); t.textContent = '';
+    function cellEl(cls, l, v, sub, neg) {
+      var x = el('div', { 'class': 'tc ' + cls });
+      x.appendChild(el('div', { 'class': 'l' }, l));
+      x.appendChild(el('div', { 'class': 'v' + (neg ? ' neg' : '') }, v));
+      x.appendChild(el('div', { 'class': 's' }, sub || '\u00a0'));
+      t.appendChild(x); return x;
+    }
+    var left = cellEl('side', '‹ ' + pm + '월 혜택', sign(prev.ben), prev.n + '건', prev.ben < 0);
+    left.onclick = function () { sel.year = py; sel.month = pm; render(); };
+    cellEl('main', sel.month + '월 혜택', sign(cur.ben), cur.n + '건', false);
+    cellEl('side', sel.year + '년 누적', sign(yr.ben), yr.n + '건', yr.ben < 0);
   }
 
   function renderChart() {
@@ -99,19 +106,17 @@
     if (!list.length) box.appendChild(el('div', { 'class': 'empty' }, '이 달 기록이 없어요. 오른쪽 아래 ＋ 로 추가하세요.'));
     list.forEach(function (e) {
       var b = benefit(e), it = el('button', { 'class': 'item', type: 'button' });
-      var m = el('div', { 'class': 'm' });
-      m.appendChild(el('div', { 'class': 'n' }, e.name || '(이름 없음)'));
-      var d = el('div', { 'class': 'd' }, [e.region, e.visit].filter(Boolean).join(' · '));
-      if (e.platform) d.appendChild(el('span', { 'class': 'chip' }, e.platform));
-      m.appendChild(d);
+      var n = el('div', { 'class': 'n' }, e.name || '(이름 없음)');
+      if (e.region) n.appendChild(el('small', null, e.region));
       var r = el('div', { 'class': 'b' + (b < 0 ? ' neg' : '') }, sign(b));
-      r.appendChild(el('small', null, '제공 ' + man(num(e.give)) + ' / 지출 ' + man(num(e.spend))));
-      it.appendChild(m); it.appendChild(r);
+      r.appendChild(el('small', null, '(제공 ' + man(num(e.give)) + ' / 지출 ' + man(num(e.spend)) + ')'));
+      it.appendChild(n); it.appendChild(r);
       it.onclick = function () { openEdit(e); };
       box.appendChild(it);
     });
     var t = sum(list), s = $('#sum'); s.textContent = '';
-    if (list.length) { s.appendChild(el('span', null, '합계 ' + t.n + '건')); s.appendChild(el('span', { 'class': t.ben < 0 ? 'neg' : '' }, sign(t.ben))); }
+    s.appendChild(el('span', null, '합계 ' + t.n + '건'));
+    s.appendChild(el('span', { 'class': t.ben < 0 ? 'neg' : '' }, '총계 ' + sign(t.ben)));
   }
 
   function render() { renderTop(); renderChart(); renderList(); }
